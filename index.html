@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRYPTENIGMA — Caesar Cipher</title>
+  <meta name="description" content="CyptEnigma — An antique brass Caesar Cipher wheel resting on aged parchment, featuring interactive encryption, decryption, and classical mathematical principles.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Hidden SVG filters for organic torn parchment edges & subtle paper crinkle -->
+  <svg width="0" height="0" class="svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="torn-parchment-edge" x="-6%" y="-4%" width="112%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="11" result="edgeNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Subtle Sepia Ink Reading Progress Hairline -->
+  <div class="conduit-progress" aria-hidden="true">
+    <div class="conduit-progress__fill" id="scrollProgress"></div>
+  </div>
+
+  <!-- Parchment Manuscript Navigation Ribbon -->
+  <header class="manuscript-nav" aria-label="Manuscript Sections">
+    <div class="manuscript-nav__inner">
+      <a href="#control-deck" class="manuscript-nav__brand">
+        <span class="wax-pip" aria-hidden="true"></span>
+        <span>CRYPTENIGMA</span>
+      </a>
+      <nav class="manuscript-nav__links">
+        <a href="#control-deck" class="ink-nav-link" data-nav-view="main">Cipher Console</a>
+        <a href="#mechanisms-section" class="ink-nav-link" data-nav-view="main">Mechanisms</a>
+        <a href="#mathematics-section" class="ink-nav-link" data-nav-view="main">Mathematics</a>
+      </nav>
+      <div class="manuscript-nav__actions">
+        <button type="button" id="speculatoreNavBtn" class="parchment-btn parchment-btn--wax speculatore-cta">
+          Become a Speculatore
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Continuous Aged & Torn Parchment Manuscript -->
+  <main class="parchment-sheet">
+    <div id="mainAppView">
+    <!-- =========================================================
+         SECTION 1: MAIN CIPHER CONSOLE & SINGLE BRASS CIPHER WHEEL
+         ========================================================= -->
+    <section id="control-deck" class="manuscript-section control-deck" aria-labelledby="machine-title">
+      <header class="inscription-header">
+        <div class="inscription-header__numeral" aria-hidden="true">CODEX CAESARIS • ANNO XXVI</div>
+        <h1 id="machine-title" class="inscription-header__title">CRYPTENIGMA</h1>
+        <p class="inscription-header__subtitle">The Art of Concealed Communication</p>
+        <div class="roman-rule" aria-hidden="true">
+          <span class="roman-rule__line"></span>
+          <span class="roman-rule__ornament">❖</span>
+          <span class="roman-rule__line"></span>
+        </div>
+      </header>
+
+      <!-- Main Workspace: Prominent Brass Cipher Wheel + Tactile Parchment Controls -->
+      <div class="console-workspace">
+        <!-- Left Column: The ONLY Physical Brass Cipher Wheel + Inspector -->
+        <div class="wheel-column">
+          <div id="consoleWheelSlot">
+            <div class="wheel-stage" id="sharedWheelStage">
+              <div class="wheel-resting-shadow">
+                <svg id="cipherWheelSvg" class="cipher-wheel-svg" viewBox="0 0 560 560" role="img" aria-label="Interactive Brass Caesar Cipher Alphabet Wheel">
+                  <!-- Populated dynamically by app.js -->
+                </svg>
+                <div class="wheel-center-hub">
+                  <div class="wheel-center-hub__shift" id="wheelHubShift">k = 3</div>
+                  <div class="wheel-center-hub__map" id="wheelHubMap">H → K</div>
+                  <div class="wheel-center-hub__hint">DRAG RING OR CLICK LETTER</div>
+                </div>
+              </div>
+
+              <div class="wheel-controls-bar">
+                <button type="button" class="parchment-btn" id="wheelStepBackBtn">⟲ ROTATE −1</button>
+                <button type="button" class="parchment-btn" id="wheelReset3Btn">SHIFT = 3</button>
+                <button type="button" class="parchment-btn" id="wheelStepFwdBtn">ROTATE +1 ⟳</button>
+                <button type="button" class="parchment-btn parchment-btn--wax" id="animateDemoBtn">▶ ANIMATE HELLO → KHOOR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Parchment Alignment Inspector -->
+          <aside class="inspector-ledger" aria-label="Selected letter mapping details">
+            <div class="inspector-ledger__header">
+              <span class="ink-label">ROTOR ALIGNMENT</span>
+              <span class="inspector-legend-inline">Outer: Plaintext • Inner Brass: Ciphertext</span>
+            </div>
+
+            <div class="inspector-pair">
+              <div class="inspector-cell">
+                <span class="inspector-cell__tag">PLAINTEXT</span>
+                <span class="inspector-cell__char" id="inspPlainChar">H</span>
+                <span class="inspector-cell__idx" id="inspPlainIdx">x = 7</span>
+              </div>
+              <div class="inspector-arrow">
+                <span class="inspector-arrow__shift" id="inspShiftTag">+3</span>
+                <span class="inspector-arrow__glyph">⟶</span>
+              </div>
+              <div class="inspector-cell inspector-cell--cipher">
+                <span class="inspector-cell__tag">CIPHERTEXT</span>
+                <span class="inspector-cell__char" id="inspCipherChar">K</span>
+                <span class="inspector-cell__idx" id="inspCipherIdx">E(x) = 10</span>
+              </div>
+            </div>
+
+            <div class="inspector-formula-line" id="inspCalculation">
+              <code>E(7) = (7 + 3) mod 26 = 10 → K</code>
+            </div>
+            <p class="inspector-note" id="inspWrapNote">
+              At shift <strong>k = 3</strong>, outer plaintext <strong>H (7)</strong> aligns with inner ciphertext <strong>K (10)</strong>.
+            </p>
+
+            <div class="demo-strip" aria-live="polite">
+              <div class="demo-strip__label">WORKED EXAMPLE (k = 3): HELLO → KHOOR</div>
+              <div class="demo-strip__cells" id="demoStripCells">
+                <button type="button" class="demo-cell is-active" data-demo-index="0" data-plain="H">
+                  <span class="demo-cell__in">H</span>
+                  <span class="demo-cell__op">+3</span>
+                  <span class="demo-cell__out">K</span>
+                </button>
+                <button type="button" class="demo-cell" data-demo-index="1" data-plain="E">
+                  <span class="demo-cell__in">E</span>
+                  <span class="demo-cell__op">+3</span>
+                  <span class="demo-cell__out">H</span>
+                </button>
+                <button type="button" class="demo-cell" data-demo-index="2" data-plain="L">
+                  <span class="demo-cell__in">L</span>
+                  <span class="demo-cell__op">+3</span>
+                  <span class="demo-cell__out">O</span>
+                </button>
+                <button type="button" class="demo-cell" data-demo-index="3" data-plain="L">
+                  <span class="demo-cell__in">L</span>
+                  <span class="demo-cell__op">+3</span>
+                  <span class="demo-cell__out">O</span>
+                </button>
+                <button type="button" class="demo-cell" data-demo-index="4" data-plain="O">
+                  <span class="demo-cell__in">O</span>
+                  <span class="demo-cell__op">+3</span>
+                  <span class="demo-cell__out">R</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Right Column: Parchment Input, Shift Control, Encrypt/Decrypt & Output -->
+        <div class="controls-column">
+          <!-- Input Manuscript Well -->
+          <div class="folio-block">
+            <div class="folio-block__header">
+              <label for="messageInput" class="ink-label">MESSAGE INPUT</label>
+              <span class="ink-status" id="inputLamp">
+                <span class="ink-status__dot" aria-hidden="true"></span>
+                <span id="charCountLabel">5 CHARS</span>
+              </span>
+            </div>
+            <div class="parchment-well">
+              <textarea
+                id="messageInput"
+                class="manuscript-textarea"
+                rows="4"
+                spellcheck="false"
+                placeholder="Inscribe plaintext or ciphertext..."
+                aria-describedby="inputHelpText">HELLO</textarea>
+            </div>
+            <div class="folio-presets">
+              <span id="inputHelpText" class="ink-micro">INSCRIPTIONS:</span>
+              <button type="button" class="parchment-chip" data-preset="HELLO">HELLO</button>
+              <button type="button" class="parchment-chip" data-preset="CAESAR CIPHER">CAESAR CIPHER</button>
+              <button type="button" class="parchment-chip" data-preset="MEET AT MIDNIGHT!">MEET AT MIDNIGHT!</button>
+              <button type="button" class="parchment-chip parchment-chip--muted" id="clearInputBtn">CLEAR</button>
+            </div>
+          </div>
+
+          <!-- Shift Key & Mode Selector -->
+          <div class="regulator-folio">
+            <div class="shift-regulator">
+              <div class="ink-label">SHIFT KEY (k)</div>
+              <div class="shift-counter-assembly">
+                <button type="button" id="shiftDecBtn" class="ink-stepper-btn" aria-label="Decrease shift by 1">−</button>
+                <div class="shift-readout-seal" aria-live="polite">
+                  <span class="shift-readout-seal__value" id="shiftValueDisplay">3</span>
+                </div>
+                <button type="button" id="shiftIncBtn" class="ink-stepper-btn" aria-label="Increase shift by 1">+</button>
+              </div>
+              <div class="shift-slider-wrap">
+                <label for="shiftRange" class="sr-only">Shift value from 0 to 25</label>
+                <input type="range" id="shiftRange" class="parchment-slider" min="0" max="25" value="3">
+                <div class="slider-ticks" aria-hidden="true">
+                  <span>0</span><span>6</span><span>13</span><span>19</span><span>25</span>
+                </div>
+              </div>
+              <div class="shift-sublabel" id="shiftDirectionNote">FORWARD +3 POSITIONS</div>
+            </div>
+
+            <div class="action-seals" role="group" aria-label="Cipher Operation Mode">
+              <button type="button" id="encryptBtn" class="seal-btn seal-btn--active" aria-pressed="true">
+                <span class="seal-btn__pip" aria-hidden="true"></span>
+                <span class="seal-btn__text">ENCRYPT</span>
+                <span class="seal-btn__sub">+k SHIFT</span>
+              </button>
+              <button type="button" id="decryptBtn" class="seal-btn" aria-pressed="false">
+                <span class="seal-btn__pip" aria-hidden="true"></span>
+                <span class="seal-btn__text">DECRYPT</span>
+                <span class="seal-btn__sub">−k SHIFT</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Output Manuscript Well -->
+          <div class="folio-block">
+            <div class="folio-block__header">
+              <label for="messageOutput" class="ink-label" id="outputModeLabel">ENCRYPTED OUTPUT</label>
+              <span class="ink-status ink-status--active" id="outputLamp">
+                <span class="ink-status__dot" aria-hidden="true"></span>
+                <span id="modeBadgeText">ENCRYPTING</span>
+              </span>
+            </div>
+            <div class="parchment-well parchment-well--output">
+              <textarea
+                id="messageOutput"
+                class="manuscript-textarea manuscript-textarea--output"
+                rows="4"
+                readonly
+                aria-live="polite"></textarea>
+            </div>
+            <div class="folio-presets folio-presets--output">
+              <button type="button" class="parchment-chip" id="swapBtn" title="Feed output back into input and flip mode">⇄ SWAP &amp; FLIP</button>
+              <button type="button" class="parchment-chip" id="copyOutputBtn">COPY OUTPUT</button>
+              <span class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Character-by-Character Manuscript Trace -->
+      <div class="trace-strip" aria-label="Character-by-character transformation trace">
+        <div class="trace-strip__header">
+          <span class="ink-micro">LETTER-BY-LETTER TRANSCRIPTION</span>
+          <span class="ink-micro ink-micro--accent" id="traceFormulaSummary">E(x) = (x + 3) mod 26</span>
+        </div>
+        <div class="trace-tokens" id="traceTokens">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Classical Manuscript Divider -->
+    <div class="roman-divider" aria-hidden="true">
+      <span class="roman-divider__line"></span>
+      <span class="roman-divider__numeral">II</span>
+      <span class="roman-divider__line"></span>
+    </div>
+
+    <!-- =========================================================
+         SECTION 2: THE ENCRYPTION & DECRYPTION MECHANISMS
+         ========================================================= -->
+    <section id="mechanisms-section" class="manuscript-section mechanisms-section" aria-labelledby="mechanisms-heading">
+      <div class="section-header">
+        <div class="section-header__tag">LIBER II • SUBSTITUTION PRINCIPLES</div>
+        <h2 id="mechanisms-heading" class="section-header__title">MECHANICAL PRINCIPLE</h2>
+        <p class="section-header__lead">
+          The Caesar Cipher is a classical substitution encryption technique in which every letter of a message is shifted by a fixed number of positions along the 26-letter alphabet.
+        </p>
+      </div>
+
+      <div class="mechanisms-grid">
+        <!-- Encryption Mechanism -->
+        <article class="folio-card" aria-labelledby="enc-mech-title">
+          <div class="folio-card__badge">FORWARD SHIFT (+k)</div>
+          <h3 id="enc-mech-title" class="folio-card__title">THE ENCRYPTION MECHANISM</h3>
+          <p class="folio-card__body">
+            During encryption, each plaintext letter moves <strong>forward</strong> through the alphabet by the selected shift value <code>k</code>. Every letter uses the same fixed offset, preserving spaces and punctuation while concealing the original message.
+          </p>
+
+          <div class="ink-callout">
+            <div class="ink-callout__title">ALPHABET WRAPPING (Z → A)</div>
+            <p class="ink-callout__text">
+              The alphabet operates as a closed circle. After reaching <strong>Z</strong> (position 25), counting continues seamlessly from <strong>A</strong> (position 0). For example, shifting <strong>Y</strong> forward by 3 yields <strong>Z → A → B</strong>.
+            </p>
+          </div>
+
+          <div class="example-folio">
+            <div class="example-folio__header">EXAMPLE • SHIFT k = 3</div>
+            <div class="shift-track">
+              <span class="shift-track__word">HELLO</span>
+              <span class="shift-track__arrow">── +3 ──▶</span>
+              <span class="shift-track__word shift-track__word--result">KHOOR</span>
+            </div>
+            <div class="step-pills">
+              <span>H→K</span><span>E→H</span><span>L→O</span><span>L→O</span><span>O→R</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Decryption Mechanism -->
+        <article class="folio-card" aria-labelledby="dec-mech-title">
+          <div class="folio-card__badge folio-card__badge--reverse">REVERSE SHIFT (−k)</div>
+          <h3 id="dec-mech-title" class="folio-card__title">THE DECRYPTION MECHANISM</h3>
+          <p class="folio-card__body">
+            Decryption reverses the rotation of the cipher wheel. Each ciphertext letter moves <strong>backward</strong> through the alphabet by the exact same shift value <code>k</code> used to conceal the text, restoring the original plaintext.
+          </p>
+
+          <div class="ink-callout">
+            <div class="ink-callout__title">REVERSE WRAPPING (A → Z)</div>
+            <p class="ink-callout__text">
+              When stepping backward moves past <strong>A</strong> (position 0), the wheel wraps around to <strong>Z</strong> (position 25) and continues counting down. For instance, shifting <strong>B</strong> backward by 3 yields <strong>A → Z → Y</strong>.
+            </p>
+          </div>
+
+          <div class="example-folio">
+            <div class="example-folio__header">REVERSE EXAMPLE • SHIFT k = 3</div>
+            <div class="shift-track">
+              <span class="shift-track__word shift-track__word--result">KHOOR</span>
+              <span class="shift-track__arrow">── −3 ──▶</span>
+              <span class="shift-track__word">HELLO</span>
+            </div>
+            <div class="step-pills">
+              <span>K→H</span><span>H→E</span><span>O→L</span><span>O→L</span><span>R→O</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Classical Manuscript Divider -->
+    <div class="roman-divider" aria-hidden="true">
+      <span class="roman-divider__line"></span>
+      <span class="roman-divider__numeral">III</span>
+      <span class="roman-divider__line"></span>
+    </div>
+
+    <!-- =========================================================
+         SECTION 3: THE MATHEMATICS
+         ========================================================= -->
+    <section id="mathematics-section" class="manuscript-section math-section" aria-labelledby="math-heading">
+      <div class="section-header">
+        <div class="section-header__tag">LIBER III • MODULAR ARITHMETIC</div>
+        <h2 id="math-heading" class="section-header__title">THE MATHEMATICS</h2>
+        <p class="section-header__lead">
+          Each letter is assigned a numerical position from 0 to 25 so modular arithmetic can perform exact circular wrapping around the alphabet.
+        </p>
+      </div>
+
+      <!-- Formulas -->
+      <div class="formula-grid">
+        <div class="formula-folio">
+          <div class="formula-folio__tag">ENCRYPTION FORMULA</div>
+          <div class="formula-folio__eq" aria-label="E of x equals open parenthesis x plus k close parenthesis mod 26">
+            E(x) = (x + k) mod 26
+          </div>
+          <p class="formula-folio__desc">
+            Adds the shift <code>k</code> to the letter's numerical position <code>x</code>, wrapping any sum of 26 or greater back to the beginning of the alphabet.
+          </p>
+        </div>
+
+        <div class="formula-folio">
+          <div class="formula-folio__tag">DECRYPTION FORMULA</div>
+          <div class="formula-folio__eq" aria-label="D of x equals open parenthesis x minus k close parenthesis mod 26">
+            D(x) = (x − k) mod 26
+          </div>
+          <p class="formula-folio__desc">
+            Subtracts the shift <code>k</code> from the ciphertext position <code>x</code>, wrapping negative results below 0 back around from <strong>Z (25)</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Variable Definitions -->
+      <div class="variables-grid" aria-label="Formula variable definitions">
+        <div class="variable-folio">
+          <div class="variable-folio__sym">x</div>
+          <div class="variable-folio__name">LETTER POSITION</div>
+          <p class="variable-folio__desc">Letter's numerical position in the alphabet (<code>A = 0, B = 1, ..., Z = 25</code>).</p>
+        </div>
+        <div class="variable-folio">
+          <div class="variable-folio__sym">k</div>
+          <div class="variable-folio__name">SHIFT VALUE</div>
+          <p class="variable-folio__desc">Selected shift value determining how many positions each letter moves.</p>
+        </div>
+        <div class="variable-folio">
+          <div class="variable-folio__sym">26</div>
+          <div class="variable-folio__name">ALPHABET LENGTH</div>
+          <p class="variable-folio__desc">Total number of letters in the English alphabet (<code>0</code> through <code>25</code>).</p>
+        </div>
+        <div class="variable-folio">
+          <div class="variable-folio__sym">mod 26</div>
+          <div class="variable-folio__name">MODULO WRAP</div>
+          <p class="variable-folio__desc">Keeps the shifted position within the alphabet (<code>0–25</code>) through circular wrapping.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classical Manuscript Colophon Footer -->
+    <footer class="manuscript-footer">
+      <div class="roman-rule roman-rule--compact" aria-hidden="true">
+        <span class="roman-rule__line"></span>
+        <span class="roman-rule__ornament">❖</span>
+        <span class="roman-rule__line"></span>
+      </div>
+      <div class="manuscript-footer__content">
+        <div>
+          <div class="manuscript-footer__stamp">CYPTORIA • CLASSICAL CAESAR CIPHER</div>
+          <div class="manuscript-footer__meta">All transformations operate locally using modular arithmetic (mod 26).</div>
+        </div>
+        <a href="#control-deck" class="parchment-btn">▲ RETURN TO CONSOLE</a>
+      </div>
+    </footer>
+    </div><!-- /#mainAppView -->
+
+    <!-- =========================================================
+         DEDICATED SPECULATORE — CRYPTENIGMA GAME MODE VIEW
+         ========================================================= -->
+    <div id="speculatoreView" class="speculatore-view" hidden>
+      <!-- Recruitment & Historical Introduction -->
+      <section id="speculatoreIntro" class="manuscript-section speculatore-intro" aria-labelledby="speculatore-title">
+        <div class="speculatore-topbar">
+          <button type="button" id="backToConsoleBtn" class="parchment-btn">← RETURN TO CIPHER CONSOLE</button>
+          <span class="ink-micro ink-micro--accent">CRYPTENIGMA • ROMAN INTELLIGENCE CORPS</span>
+        </div>
+
+        <header class="inscription-header speculatore-header">
+          <div class="inscription-header__numeral">COHORS EXPLORATORUM • SECRET BRIEFING</div>
+          <h1 id="speculatore-title" class="inscription-header__title speculatore-title">BECOME A SPECULATORE</h1>
+          <p class="inscription-header__subtitle">Undercover Scouts &amp; Codebreakers of Ancient Rome</p>
+          <div class="roman-rule" aria-hidden="true">
+            <span class="roman-rule__line"></span>
+            <span class="roman-rule__ornament">❖</span>
+            <span class="roman-rule__line"></span>
+          </div>
+        </header>
+
+        <div class="recruitment-scroll">
+          <div class="recruitment-seal" aria-hidden="true">
+            <span class="recruitment-seal__inner">SPQR</span>
+          </div>
+          <div class="recruitment-copy">
+            <p class="recruitment-lead">
+              In Ancient Rome, the <strong>Speculatores</strong> were elite undercover scouts, couriers, and intelligence agents attached directly to legions and commanders. Operating behind frontier lines, they observed enemy movements, safeguarded imperial dispatches, and intercepted clandestine messages before they reached hostile hands.
+            </p>
+            <p class="recruitment-body">
+              Today, you are summoned into the service of Rome's intelligence corps. Enemy couriers and rival factions are transmitting sealed dispatches encoded with the <strong>Caesar Cipher</strong>. Using your wits, pattern recognition, and the physical brass Cipher Wheel, intercept their transmissions, determine the hidden shift key, and transcribe the true message before dawn.
+            </p>
+            <div class="recruitment-actions">
+              <button type="button" id="beginMissionBtn" class="parchment-btn parchment-btn--wax recruitment-cta">
+                Begin Your Mission ⟶
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="roman-divider" aria-hidden="true">
+        <span class="roman-divider__line"></span>
+        <span class="roman-divider__numeral">MISSION BRIEFING</span>
+        <span class="roman-divider__line"></span>
+      </div>
+
+      <!-- Difficulty Selection -->
+      <section id="difficultyDeck" class="manuscript-section difficulty-deck" aria-labelledby="difficulty-heading">
+        <div class="section-header">
+          <div class="section-header__tag">SELECT CLEARANCE TIER</div>
+          <h2 id="difficulty-heading" class="section-header__title">CHOOSE YOUR ASSIGNMENT</h2>
+          <p class="section-header__lead">
+            Select an intelligence tier below to intercept an encrypted Roman dispatch and calibrate your decoding station.
+          </p>
+        </div>
+
+        <div class="difficulty-grid" role="group" aria-label="Difficulty Selection">
+          <button type="button" class="difficulty-card is-selected" data-difficulty="easy" aria-pressed="true">
+            <div class="difficulty-card__tier">TIER I • GUIDED INTELLIGENCE</div>
+            <h3 class="difficulty-card__title">EASY</h3>
+            <p class="difficulty-card__desc">
+              Field scouts have recovered the shift value and shift direction. Includes starter clues and full hint assistance to master the cipher wheel.
+            </p>
+            <ul class="difficulty-card__rules">
+              <li>Shift value <strong>k</strong> revealed</li>
+              <li>Shift direction guidance included</li>
+              <li>Helpful starter clue + unlimited hints</li>
+            </ul>
+          </button>
+
+          <button type="button" class="difficulty-card" data-difficulty="medium" aria-pressed="false">
+            <div class="difficulty-card__tier">TIER II • RESTRICTED INTELLIGENCE</div>
+            <h3 class="difficulty-card__title">MEDIUM</h3>
+            <p class="difficulty-card__desc">
+              The shift key is unknown. Use the brass wheel and limited field intelligence (up to 2 hints) to deduce the cipher offset independently.
+            </p>
+            <ul class="difficulty-card__rules">
+              <li>Shift value concealed</li>
+              <li>Up to <strong>2 hints</strong> per transmission</li>
+              <li>Subtle shift &amp; plaintext clues</li>
+            </ul>
+          </button>
+
+          <button type="button" class="difficulty-card" data-difficulty="hard" aria-pressed="false">
+            <div class="difficulty-card__tier">TIER III • DEEP COVER</div>
+            <h3 class="difficulty-card__title">HARD</h3>
+            <p class="difficulty-card__desc">
+              Long, multi-clause intercepted dispatches with zero clues, no revealed shift, and no direction hints. Pure codebreaking skill required.
+            </p>
+            <ul class="difficulty-card__rules">
+              <li>No shift value or direction revealed</li>
+              <li>No automatic or requested clues</li>
+              <li>Longer, complex Roman transmissions</li>
+            </ul>
+          </button>
+        </div>
+      </section>
+
+      <!-- Active Mission & Decoding Station -->
+      <section id="missionStation" class="manuscript-section mission-station" aria-labelledby="mission-station-heading">
+        <!-- Mission Status Ledger Bar -->
+        <div class="mission-ledger-bar">
+          <div class="ledger-stat">
+            <span class="ink-micro">TIER</span>
+            <strong id="specTierBadge">EASY — GUIDED</strong>
+          </div>
+          <div class="ledger-stat">
+            <span class="ink-micro">DISPATCH</span>
+            <strong id="specDispatchNum">#1</strong>
+          </div>
+          <div class="ledger-stat">
+            <span class="ink-micro">DECODED</span>
+            <strong id="specSolvedCount">0</strong>
+          </div>
+          <div class="ledger-stat">
+            <span class="ink-micro">STREAK</span>
+            <strong id="specStreakCount">0</strong>
+          </div>
+          <div class="ledger-stat ledger-stat--status">
+            <span class="ink-micro">STATUS</span>
+            <strong id="specMissionStatus" class="status-pill">AWAITING DECODING</strong>
+          </div>
+        </div>
+
+        <h2 id="mission-station-heading" class="sr-only">Decoding Station</h2>
+
+        <div class="mission-workspace">
+          <!-- Left Column: Reused Interactive Brass Cipher Wheel -->
+          <div class="mission-wheel-col">
+            <div class="mission-panel-label">
+              <span class="ink-label">BRASS DECODING INSTRUMENT</span>
+              <span class="ink-micro" id="specWheelReadout">TEST SHIFT k = 3</span>
+            </div>
+            <div id="speculatoreWheelSlot">
+              <!-- Shared #sharedWheelStage is mounted here when Speculatore mode is active -->
+            </div>
+            <div class="wheel-decode-guide" id="specWheelDecodeGuide" aria-live="polite">
+              <div class="wheel-decode-guide__title">WHEEL DECODING READING</div>
+              <div class="wheel-decode-guide__pair" id="specWheelPairText">
+                At test shift <strong>k = 3</strong>: Outer Plain <strong>H</strong> ↔ Inner Cipher <strong>K</strong> (Cipher <strong>K</strong> decodes to <strong>H</strong>)
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Intercepted Transmission, Hints & Answer Submission -->
+          <div class="mission-dispatch-col">
+            <!-- Intercepted Transmission Panel -->
+            <div class="intercept-panel">
+              <div class="intercept-panel__header">
+                <span class="ink-label">INTERCEPTED TRANSMISSION</span>
+                <span class="intercept-seal" id="specCourierTag">FRONTIER COURIER</span>
+              </div>
+              <div class="intercept-panel__cipher" id="specCiphertextDisplay" aria-live="polite">
+                <!-- Randomly generated ciphertext -->
+              </div>
+              <div class="intercept-panel__intel" id="specAutoIntel">
+                <!-- Difficulty-specific automatic intel (e.g., revealed k on Easy) -->
+              </div>
+            </div>
+
+            <!-- Field Intelligence / Hint System -->
+            <div class="clues-panel" id="specCluesPanel">
+              <div class="clues-panel__header">
+                <span class="ink-label">FIELD INTELLIGENCE &amp; CLUES</span>
+                <span class="ink-micro" id="specHintsRemaining">HINTS: UNLIMITED</span>
+              </div>
+              <ul class="clues-list" id="specCluesList" aria-live="polite">
+                <!-- Populated dynamically -->
+              </ul>
+              <div class="clues-panel__actions">
+                <button type="button" id="requestHintBtn" class="parchment-btn">✦ REQUEST CLUE</button>
+              </div>
+            </div>
+
+            <!-- Answer Input & Mission Controls -->
+            <div class="decode-input-panel">
+              <div class="folio-block__header">
+                <label for="specAnswerInput" class="ink-label">YOUR DECODED MESSAGE</label>
+                <span class="ink-micro">CASE-INSENSITIVE • PRESERVE PUNCTUATION</span>
+              </div>
+              <div class="parchment-well">
+                <textarea
+                  id="specAnswerInput"
+                  class="manuscript-textarea"
+                  rows="3"
+                  spellcheck="false"
+                  placeholder="Inscribe the decoded Roman dispatch here..."></textarea>
+              </div>
+
+              <div class="mission-actions-row">
+                <button type="button" id="submitAnswerBtn" class="parchment-btn parchment-btn--wax mission-submit-btn">
+                  SUBMIT DECODED DISPATCH
+                </button>
+                <button type="button" id="skipMissionBtn" class="parchment-btn">
+                  SKIP TRANSMISSION ↷
+                </button>
+                <button type="button" id="newMissionBtn" class="parchment-btn">
+                  NEW MISSION
+                </button>
+              </div>
+
+              <!-- Immediate Mission Feedback -->
+              <div id="specFeedback" class="mission-feedback" role="status" aria-live="polite" hidden>
+                <!-- Populated on submit -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div><!-- /#speculatoreView -->
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
