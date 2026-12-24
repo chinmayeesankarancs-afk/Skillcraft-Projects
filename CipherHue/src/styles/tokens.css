@@ -1,0 +1,75 @@
+:root {
+  /* Core backgrounds — deep navy & charcoal cybersecurity palette */
+  --bg-void: #040812;
+  --bg-deep: #060d1b;
+  --bg-navy: #0a1628;
+  --bg-elevated: #0d1c31;
+
+  /* Glass panel surfaces */
+  --glass-bg: rgba(9, 20, 36, 0.72);
+  --glass-bg-strong: rgba(8, 18, 34, 0.86);
+  --glass-bg-soft: rgba(13, 27, 46, 0.56);
+  --glass-bg-hover: rgba(16, 35, 59, 0.76);
+
+  /* Crisp cyan-tinted glass borders */
+  --border-subtle: rgba(120, 178, 212, 0.14);
+  --border-glass: rgba(56, 214, 224, 0.18);
+  --border-bright: rgba(56, 238, 218, 0.42);
+  --border-focus: #29ebd8;
+
+  /* Primary cyan-turquoise accents */
+  --cyan-300: #6cf6ea;
+  --cyan-400: #2ee6d6;
+  --cyan-500: #14c9c3;
+  --cyan-600: #0ea5b7;
+  --sky-400: #38bdf8;
+  --teal-muted: #1e6b78;
+  --violet-soft: #9f7aea;
+
+  /* Semantic status colours */
+  --ok-bg: rgba(16, 185, 129, 0.13);
+  --ok-border: rgba(52, 211, 153, 0.4);
+  --ok-text: #5eead4;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(251, 191, 36, 0.4);
+  --warn-text: #fcd34d;
+  --err-bg: rgba(239, 68, 68, 0.12);
+  --err-border: rgba(248, 113, 113, 0.4);
+  --err-text: #fca5a5;
+
+  /* Text hierarchy */
+  --text-primary: #f1f6fc;
+  --text-secondary: #b6c6d9;
+  --text-muted: #7f95ae;
+  --text-dim: #5d738d;
+  --text-on-cyan: #03151d;
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+
+  /* Shadows & restrained glow */
+  --shadow-panel:
+    0 24px 55px -24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(165, 243, 252, 0.08);
+  --shadow-card:
+    0 14px 36px -20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(186, 230, 253, 0.07);
+  --glow-cyan-soft: 0 0 28px rgba(46, 230, 214, 0.18);
+  --glow-cyan-btn:
+    0 10px 30px -10px rgba(46, 230, 214, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+
+  /* Layout */
+  --container-max: 1420px;
+  --nav-height: 70px;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
